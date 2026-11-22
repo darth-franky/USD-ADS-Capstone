@@ -1,0 +1,16 @@
+{
+  "forest_minus_boosting_mae_interval": [
+    -37.555101392595475,
+    50.75096211793799
+  ],
+  "three_lag_baseline_minus_forest_mae_interval": [
+    139.8003872316069,
+    332.6433983689886
+  ],
+  "forest_minus_enhanced_boosting_mae_interval": [
+    10.944679406040107,
+    86.21309879270963
+  ],
+  "buffer_hours": 2,
+  "peak_figure_operating_date": "2025-08-21"
+}

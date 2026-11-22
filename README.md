@@ -2,12 +2,16 @@
 
 Historical **day-ahead hourly electricity-demand forecasting** for the California Independent System Operator (CISO) balancing-authority footprint, using U.S. EIA Form EIA-930 published data for 2019–2025.
 
+## Week 5 modeling and article
+
+See the [Week 5 review guide](docs/week5/README.md) for the cumulative article, model reproduction commands, and the final submission checks. The original experiment compares weekly seasonal naive, Ridge, random forest, and histogram gradient boosting. The supplemental modeling audit adds a tougher three-lag baseline and retests boosting with a two-hour reporting buffer. The Streamlit artifact explores historical forecasts and peak errors.
+
 ## Canonical Week 4 source and outputs
 
 - `scripts/download_eia930_workbook.py`: downloads the published full-history CISO Excel workbook, the **canonical source** for Week 4.
 - `scripts/build_week4_analysis.py`: creates auditable cleaned/feature CSVs, EDA summary, tables, and three publication figures.
 - `tests/test_week4_pipeline.py`: independent DST/cutoff unit checks and integration checks against generated features.
-- `USD_Capstone_Week_4_Draft_2_Group_1.docx`: manuscript draft (data understanding, EDA, preparation, and feature design).
+- `USD_Capstone_Week_4_Draft_3_Group_1.docx`: Week 4 manuscript with the prior professor feedback revisions.
 - `outputs/week4/eda_summary.json`: recorded summary of the supplied baseline run; **regenerate it** when rerunning the analysis.
 
 Generated paths include `data/raw/EIA930_CISO.xlsx`, `data/processed/ciso_hourly_demand_2019_2025.csv`, `data/processed/ciso_day_ahead_features_2019_2025.csv`, `outputs/week4/tables/`, and `outputs/week4/figures/`.
@@ -34,7 +38,7 @@ For exact environment replay, record a tested `pip freeze` snapshot alongside yo
 
 The intended prediction batch contains all hours for the **next Pacific operating date**, with issuance at **12:00 p.m. Pacific on the preceding day**. Timezone-aware cutoff construction preserves noon across daylight-saving transitions. Baseline historical predictors include 48-hour and 168-hour hourly lags plus calendar and pre-issuance historical summary features. Audit and target-quality flags dependent on target outcomes **must not** be model predictors.
 
-Planned evaluation periods: 2019–2023 development training, 2024 validation/tuning, 2025 untouched holdout. These boundaries are a plan; subsequent model-fitting code must enforce them. Current-source retrospective revisions may not reproduce precisely what was available at historical issuance.
+The Week 5 experiment uses expanding annual validation in 2022–2024 and a retrospective 2025 assessment. Training uses eligible observed targets from dates whose last hour precedes the first assessment day's issuance cutoff. The original experiment uses current-vintage records and zero reporting delay. The supplemental analysis applies a two-hour buffer to raw in-range history. Both runs use current-vintage EIA values, and 2025 was already explored earlier in the project.
 
 ## Optional EIA API comparison
 

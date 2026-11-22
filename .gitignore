@@ -10,4 +10,5 @@ data/raw/*.jsonl
 
 # Local render and build artifacts
 .codex-build/week4-article/rendered/
+outputs/week5/*.joblib
 
