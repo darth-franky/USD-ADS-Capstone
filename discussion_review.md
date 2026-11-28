@@ -1,6 +1,6 @@
 # Week 6 discussion — first-pass review draft
 
-Updated November 28, 2026; rebased onto Jun’s SOLES-completed main commit `07325f6`. This is proposed manuscript text for Jun's review, then Franky's review and final team review. It is not merged, approved, or submitted. Current Canvas rubric and instructor feedback could not be checked because the course session requires sign-in. Integrate into the cumulative article only after those requirements are checked.
+Updated November 28, 2026; rebased onto Jun’s SOLES-completed main commit `07325f6`. This is proposed manuscript text for Jun's review, then Franky's review and final team review. It is not merged, approved, or submitted. Canvas Week 6 rubric and Week 4 instructor feedback checked November 28, 2026. Added text is blue in the DOCX, preserving Jun’s two-column source. This remains a review draft: author validation, a verified accessible running artifact, and final PDF quality control are required before team submission.
 
 ## Discussion
 
@@ -30,11 +30,31 @@ The models rely on demand history and calendar information, without an explicit 
 
 The Streamlit tool currently explores recorded historical forecasts. It is not a live forecasting service, a dispatch recommendation, or a validated reliability system. Its most defensible use is to help reviewers inspect predictions, errors, and difficult days. Any later live version should expose data timestamps, input-quality warnings, model version, forecast horizon, and uncertainty, with human review before consequential decisions. These are proposed safeguards, not claims that all are implemented.
 
-### Future work and conclusion
+### End-user artifact and workflow
 
-The next experiment should freeze candidate features, baselines, tuning choices, and evaluation objectives before collecting a new prospective assessment period. It should archive input vintages and issuance timestamps, test publication delays and missing-data fallbacks, and evaluate hourly error alongside peak magnitude, peak timing, and asymmetric underprediction costs. Weather-aware models, quantile forecasts, and the enhanced boosting candidate are reasonable options to test under that protocol. No new experiment is claimed in this draft.
+The California Peak Demand Planner is a Streamlit historical evaluation explorer for electricity planning analysts and learners. Its source is app.py in the team repository, https://github.com/darth-franky/USD-ADS-Capstone. It reads recorded 2025 predictions and evaluation tables rather than generating a new live forecast. From the repository root, the documented Python environment and generated modeling outputs are prerequisites; launch the interface with “streamlit run app.py”. A publicly accessible running deployment has not yet been verified for this review draft. The repository link provides source access and must not be represented as a hosted application link.
 
-Overall, the project demonstrates reproducible retrospective improvement over a weekly seasonal baseline and provides a historical interface for examining forecast behavior. Its practical contribution is a transparent comparison and an auditable starting point for further development. Peak underprediction, prior exposure to the assessment year, and data-vintage uncertainty remain material limits on operational conclusions.
+The operating-date selector lets an analyst investigate a specific historical day. A model multiselect defaults to the weekly-naive baseline and the validation-selected model, making the comparison interpretable against a simple reference. The hourly line chart shows observed demand alongside selected predictions with Pacific hour-ending labels and MWh units. Three summary cards show the observed daily maximum, the selected model’s predicted maximum, and their absolute difference; the interface also reports the respective peak times. These controls support the concrete task of finding when a model misses the size or timing of peak demand, without implying that the display recommends a dispatch action.
+
+The full-year metrics and limitations panel provides aggregate model comparisons, high-demand-day diagnostics, and available supplemental reporting-delay comparisons. An observation panel exposes timestamped actuals and forecasts, and a CSV download supports further investigation of the chosen day. Missing or excluded observations trigger a warning and suppress daily-peak error because the actual maximum may be unobserved. This treatment connects the interface to the pipeline’s eligibility rules instead of presenting incomplete days as equally reliable evaluations.
+
+Usability remains limited: users must install dependencies and obtain generated outputs unless a deployment is provided; the model selector changes plotted comparisons while the peak cards remain tied to the validation-selected model; and the interface lacks live-data ingestion, calibrated forecast intervals, and validated operational decision thresholds. No formal user study or accessibility test is claimed. A release review should test instructions with a fresh user and explicitly verify peak-day interpretation, missing-day warnings, downloadable values, and daylight-saving-day labels before publishing an accessible artifact URL.
+
+### Conclusion
+
+The evidence supports the hypothesis that demand-history and calendar features improve retrospective hourly and daily-peak-magnitude accuracy relative to weekly persistence. The validation-selected random forest lowered 2025 hourly MAE from 1,567.4 to 1,066.1 MWh, approximately 32.0%, and daily-peak MAE from about 2,048 to 1,399 MWh. The additional question of ensemble superiority over regularized linear regression has a mixed answer: random forest improves hourly accuracy, while Ridge has lower daily-peak MAE, approximately 1,321 MWh. Thus, the preferred model depends on the decision objective.
+
+For planning analysts and learners, the practical contribution is a reproducible comparison and a historical interface for inspecting difficult forecast days. It does not establish prospective performance or operational savings. Systematic underprediction on the highest-demand days, prior exploration of 2025, and uncertainty about historical data availability prevent a stronger readiness claim. The appropriate decision is to use this version for diagnostic review and to require prospective, objective-specific evaluation before relying on it for consequential planning.
+
+### Recommended next steps
+
+Priority 1 — Complete the reviewable artifact and publication package (high feasibility; immediate usability impact). Verify a running link accessible to the instructor, document setup and data prerequisites, and check that the plotted model selection and peak-card labels cannot be confused. Have Jun review the scientific interpretation, Franky review the cumulative integration, and one designated team member check the final two-column PDF, citations, figures, and blue additions. These are release tasks, not completed deployment or author-approval claims.
+
+Priority 2 — Freeze a prospective evaluation protocol and archive input vintages (moderate feasibility; high evidential impact). Predefine candidate features, baselines, tuning, issuance times, and error objectives before observing a new period. Preserve the data snapshots actually available at issuance and test reporting delays and missing-input fallbacks. This directly addresses the current inability to infer real-time performance from revised records and a previously explored assessment year.
+
+Priority 3 — Target peak underprediction (moderate feasibility; high potential planning impact). Compare forecast-weather inputs available at issuance, quantile forecasts, and the enhanced boosting candidate under the frozen protocol. Evaluate high-demand peak magnitude, peak timing, interval coverage, and asymmetric underprediction costs alongside hourly MAE. These experiments should determine whether improvement in average accuracy also reduces the costly errors that matter to planners; none is claimed as newly performed here.
+
+Priority 4 — Validate usability and monitored deployment (dependent on the earlier priorities; high operational impact). Ask representative users to interpret normal, high-demand, incomplete, and daylight-saving days; record task success and misunderstandings. A future live release should show data freshness, model version, forecast horizon, quality alerts, and uncertainty, with documented fallback behavior and human review. Monitor input drift and peak-error patterns after release and define review or retraining triggers from the prospective evidence rather than inventing thresholds now.
 
 ## Evidence map and review checklist (not manuscript text)
 
@@ -43,7 +63,8 @@ Overall, the project demonstrates reproducible retrospective improvement over a 
 - High-demand metrics: `outputs/week5/high_demand_scores.csv`.
 - Supplemental comparisons: `outputs/week5/modeling_audit_scores.csv` and `docs/week5/README.md`.
 - Source/protocol limitations: repository `README.md` and `outputs/week5/README.md`.
-- Check the actual Week 6 rubric and fresh instructor feedback before labeling the milestone complete.
+- Canvas rubric checked November 28: Discussion, Conclusion, Recommended Next Steps, End-User Artifact, Acknowledgments, and professional writing. New manuscript text must be blue. A verified accessible running artifact link remains a release blocker.
+- Week 4 feedback calls for preserving the two-column template, consistent APA and figure attribution, and a single final quality-control owner. Original Jun source is preserved; team approval is pending.
 - Jun: check scientific interpretation and missing limitations. Franky: integrate approved text into the cumulative article, align terminology, tables and existing bibliography. All authors: review the final rendered PDF.
 - Preserve existing source citations when integrating; add verified primary references where the rubric requires external context. This draft adds no unverified literature claims.
 - Do not merge branches or submit a team deliverable without the team's coordination. This file is a separate review contribution.
