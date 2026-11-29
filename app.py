@@ -113,19 +113,19 @@ with explore:
     for m in MODELS:
         day[f'{m} error (MWh)'] = day[m]-day.target
     with st.expander('Inspect hourly observations and predictions', expanded=True):
-        st.dataframe(day[['Pacific hour ending','target']+MODELS+[f'{focus} error (MWh)']], hide_index=True, use_container_width=True)
+        st.dataframe(day[['Pacific hour ending','target']+MODELS+[f'{focus} error (MWh)']], hide_index=True, width='stretch')
     st.download_button('Download selected day CSV', day.to_csv(index=False), f'ciso_{date}.csv','text/csv')
 with performance:
     st.subheader('2025 model comparison')
     metric = st.selectbox('Comparison metric',['mae','rmse','mape','peak_mae','timing_mae'],format_func=lambda k:{'mae':'Hourly MAE (MWh)','rmse':'Hourly RMSE (MWh)','mape':'MAPE (%)','peak_mae':'Daily peak MAE (MWh)','timing_mae':'Peak timing MAE (hours)'}[k])
     st.bar_chart(annual[[metric]], y_label=metric)
-    st.dataframe(annual[['n','mae','rmse','mape','peak_mae','timing_mae','complete_days']].round(2),use_container_width=True)
+    st.dataframe(annual[['n','mae','rmse','mape','peak_mae','timing_mae','complete_days']].round(2),width='stretch')
     st.caption('Lower error is better. Random forest was selected using 2022–2024 validation, not the 2025 assessment ranking.')
     st.subheader('Seasonal hourly MAE')
     errors=p[MODELS].sub(p.target,axis=0).abs().assign(season=p.season)
     seasonal=errors.groupby('season').mean().reindex(['Winter','Spring','Summer','Fall'])
     st.bar_chart(seasonal, y_label='MAE (MWh)')
-    st.dataframe(seasonal.round(1),use_container_width=True)
+    st.dataframe(seasonal.round(1),width='stretch')
     if audit is not None:
         with st.expander('Supplemental 2025 audit comparisons'):
             st.dataframe(audit[audit.year.eq(2025)].round(2),hide_index=True)
@@ -135,10 +135,10 @@ with peaks:
     st.caption(f'Diagnostic model: {focus}. Negative bias means underprediction.')
     st.line_chart(daily.set_index('date')[['bias']], y_label='Peak error (MWh)')
     st.subheader('High-demand subset (recorded study results)')
-    st.dataframe(high.round(2),hide_index=True,use_container_width=True)
+    st.dataframe(high.round(2),hide_index=True,width='stretch')
     st.caption('Peak MAE and peak bias are MWh; timing MAE is hours.')
     st.subheader('Largest absolute peak misses')
-    st.dataframe(daily.nlargest(20,'absolute_error').round(2),hide_index=True,use_container_width=True)
+    st.dataframe(daily.nlargest(20,'absolute_error').round(2),hide_index=True,width='stretch')
     st.download_button('Download complete-day peak diagnostics',daily.to_csv(index=False),f'{focus.lower().replace(" ","_")}_daily_peaks.csv','text/csv')
 with methods:
     st.subheader('How to interpret the results')
