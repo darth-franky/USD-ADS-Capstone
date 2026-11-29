@@ -12,3 +12,17 @@ data/raw/*.jsonl
 .codex-build/week4-article/rendered/
 outputs/week5/*.joblib
 
+# Earlier milestone documents stay on each author's machine. Only the latest
+# article draft (USD_Capstone_Week_6_Group_1.docx) is versioned.
+/Week 1/
+/Week 2/
+/USD_Capstone_Week_2_*
+/USD_Capstone_Week_4_*
+/USD_Capstone_Week_5_*
+/ADS-599_Capstone_Article_Week2_Group1.docx
+/ADS-599_Capstone_Pitch_Transcript_Group1.docx
+/ADS-599 Capstone Project Proposal Form_*.docx
+/ADS Capstone Article Template.docx
+/WEEK2_TEAM_HANDOFF.md
+/docs/week5/*.docx
+/docs/week5/*.pdf

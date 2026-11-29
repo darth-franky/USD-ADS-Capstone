@@ -81,7 +81,8 @@ python scripts/build_week5_article.py --figures-dir /tmp/capstone-figures
 | `outputs/week5/` | Recorded forecasts, scores, protocol, and audit comparisons; see its [guide](outputs/week5/README.md). |
 | `docs/week5/` | [Modeling review guide](docs/week5/README.md) and figure notes. |
 | `USD_Capstone_Week_6_Group_1.docx` | Current article draft. |
-| `Week 1/`, `Week 2/`, earlier `USD_Capstone_Week_*` files | Earlier milestone submissions. |
+
+Earlier milestone drafts are kept locally by the team and are not versioned in this repository.
 
 ## Forecast-time design
 

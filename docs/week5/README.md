@@ -1,6 +1,6 @@
 # Week 5 capstone review
 
-- [Current manuscript on main](../../USD_Capstone_Week_5_Group_1.docx)
+- [Current manuscript on main](../../USD_Capstone_Week_6_Group_1.docx)
 - [Recorded forecasts, results, and supplemental comparisons](../../outputs/week5/README.md)
 
 ## Reproduce the analysis
@@ -40,7 +40,7 @@ This uses the same plotting function that drew the figures embedded in the Word 
 | 5 | `peak.png` | Observed and random-forest predictions from `test_predictions.csv` on the 2025 peak day, plus the 48-, 168-, and 336-hour lag average. |
 | 6 | `explain.png` | Grouped permutation results and local group replacement at the peak hour from `grouped_permutation.csv` and `local_sensitivity.csv`. |
 
-For a separate template-based article build, run `python scripts/build_week5_article.py --template "/path/to/ADS Capstone Article Template.docx"`. This generates a draft under `docs/week5/`. The manuscript linked above includes subsequent Word edits.
+For a separate template-based article build, run `python scripts/build_week5_article.py --template "/path/to/ADS Capstone Article Template.docx"`. This generates a draft under `docs/week5/`. That build also reads the Week 4 Draft 3 manuscript and the course template, which are kept locally and are not versioned; the figure export above does not need them. The manuscript linked above includes subsequent Word edits.
 
 ## Final team review
 
