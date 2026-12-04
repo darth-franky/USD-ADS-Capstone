@@ -89,7 +89,12 @@ b.metric('Selected model hourly MAE',f'{annual.loc[selected,"mae"]:,.1f} MWh')
 c.metric('Reduction vs weekly naive',f'{100*(1-annual.loc[selected,"mae"]/annual.loc["Weekly naive","mae"]):.1f}%')
 d.metric('Complete evaluation days',f'{int(summary["test_days"]):,}')
 
-explore, performance, peaks, methods = st.tabs(['Daily explorer','Model performance','Peak-risk diagnostics','Methods & limitations'])
+explore, performance, peaks, explain, methods = st.tabs([
+    'Daily explorer',
+    'Model performance',
+    'Peak-risk diagnostics',
+    'Explainability & uncertainty',
+    'Methods & limitations'])
 with explore:
     day = p[p.operating_date.eq(date)].copy()
     st.subheader(f'Hourly demand | {date}')
@@ -140,6 +145,233 @@ with peaks:
     st.subheader('Largest absolute peak misses')
     st.dataframe(daily.nlargest(20,'absolute_error').round(2),hide_index=True,width='stretch')
     st.download_button('Download complete-day peak diagnostics',daily.to_csv(index=False),f'{focus.lower().replace(" ","_")}_daily_peaks.csv','text/csv')
+
+with explain:
+    st.subheader("Random Forest Model Explainability")
+
+    st.caption(
+        "Recorded explanations for the validation-selected "
+        "Random Forest model. These results do not change "
+        "with the sidebar model or date."
+    )
+
+    # 1. Global Feature Importance
+    st.markdown("### Global Feature Importance")
+
+    st.write(
+        "Grouped permutation importance measures how much "
+        "model error increases when related features are "
+        "shuffled. Larger values indicate greater model "
+        "reliance on that feature group."
+    )
+
+    try:
+        importance = pd.read_csv(
+            DATA / "grouped_permutation.csv"
+        ).sort_values("mae_increase", ascending=False)
+
+        top_feature = importance.iloc[0]
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Most influential feature group",
+            top_feature["group"]
+        )
+
+        col2.metric(
+            "Increase in MAE when shuffled",
+            f"{top_feature['mae_increase']:,.0f} MWh"
+        )
+
+        st.bar_chart(
+            importance.set_index("group")[["mae_increase"]],
+            x_label="Feature group",
+            y_label="Increase in hourly MAE (MWh)"
+        )
+
+        st.dataframe(
+            importance.rename(columns={
+                "group": "Feature Group",
+                "mae_increase": "MAE Increase (MWh)",
+                "repeat_sd": "Repeat SD (MWh)"
+            }).round(1),
+            hide_index=True,
+            width="stretch"
+        )
+
+        st.info(
+            "Historical demand lags are the most influential "
+            "feature group in the recorded analysis. "
+            "Permutation importance measures model reliance, "
+            "not causality."
+        )
+
+        # 2. Local Sensitivity Analysis
+        st.divider()
+        st.markdown("### Historical Case Study")
+
+        sensitivity = pd.read_csv(
+            DATA / "local_sensitivity.csv"
+        )
+
+        example = summary["local_example"]
+
+        actual = float(example["actual"])
+        predicted = float(example["predicted"])
+
+        timestamp = pd.Timestamp(
+            example["utc_time"]
+        ).tz_convert("America/Los_Angeles")
+
+        st.caption(
+            f"Recorded example: "
+            f"{timestamp.strftime('%Y-%m-%d %H:%M %Z')} "
+            f"(hour ending). This example is independent "
+            f"of the sidebar date selection."
+        )
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Observed Demand",
+            f"{actual:,.0f} MWh"
+        )
+
+        col2.metric(
+            "Predicted Demand",
+            f"{predicted:,.0f} MWh"
+        )
+
+        col3.metric(
+            "Prediction Error",
+            f"{predicted - actual:+,.0f} MWh"
+        )
+
+        st.write(
+            "Select a feature group to examine how the "
+            "recorded prediction changes when that group "
+            "is replaced with reference median values."
+        )
+
+        feature_group = st.selectbox(
+            "Select feature group",
+            sensitivity["group"].tolist(),
+            key="explain_feature_group"
+        )
+
+        scenario = sensitivity.loc[
+            sensitivity["group"] == feature_group
+        ].iloc[0]
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Median Replacement Prediction",
+            f"{scenario['median_replacement_prediction']:,.0f} MWh"
+        )
+
+        col2.metric(
+            "Change in Prediction",
+            f"{scenario['prediction_change']:+,.0f} MWh"
+        )
+
+        st.bar_chart(
+            sensitivity.set_index("group")[
+                ["prediction_change"]
+            ],
+            x_label="Feature group",
+            y_label="Change in predicted demand (MWh)"
+        )
+
+        st.dataframe(
+            sensitivity.rename(columns={
+                "group": "Feature Group",
+                "original_prediction": "Original Prediction",
+                "median_replacement_prediction":
+                    "Replacement Prediction",
+                "prediction_change": "Prediction Change"
+            }).round(1),
+            hide_index=True,
+            width="stretch"
+        )
+
+        st.warning(
+            "This is a recorded sensitivity analysis, not "
+            "a causal estimate or an additive feature "
+            "attribution. Replacement values may not "
+            "represent realistic operating conditions."
+        )
+
+    except (OSError, ValueError, KeyError, TypeError,
+            IndexError) as exc:
+        st.warning(
+            f"Recorded explanation data are unavailable: {exc}"
+        )
+
+    # 3. Model Performance Uncertainty
+    st.divider()
+    st.markdown("### Model Performance Uncertainty")
+
+    st.write(
+        "The recorded 95% confidence intervals describe "
+        "uncertainty in historical hourly MAE estimates."
+    )
+
+    intervals = summary.get("mae_95ci", {})
+
+    if all(model in intervals for model in MODELS):
+
+        confidence_df = pd.DataFrame([
+            {
+                "Model": model,
+                "Hourly MAE (MWh)":
+                    float(annual.loc[model, "mae"]),
+                "95% CI Lower (MWh)":
+                    float(intervals[model][0]),
+                "95% CI Upper (MWh)":
+                    float(intervals[model][1])
+            }
+            for model in MODELS
+        ])
+
+        st.dataframe(
+            confidence_df.round(1),
+            hide_index=True,
+            width="stretch"
+        )
+
+        improvement_ci = summary.get(
+            "paired_mae_improvement_95ci"
+        )
+
+        if improvement_ci:
+            st.success(
+                "Recorded 95% confidence interval for "
+                "Random Forest hourly MAE improvement "
+                "over the weekly naive baseline: "
+                f"{improvement_ci[0]:,.1f} to "
+                f"{improvement_ci[1]:,.1f} MWh."
+            )
+
+        st.warning(
+            "These are confidence intervals for aggregate "
+            "historical model performance, not prediction "
+            "intervals for individual hours or future peak "
+            "demand. The 2025 dataset was previously explored."
+        )
+
+    else:
+        st.warning(
+            "Recorded confidence intervals are unavailable."
+        )
+
+    st.caption(
+        "Sources: grouped_permutation.csv, "
+        "local_sensitivity.csv, summary.json, "
+        "and model_scores.csv."
+    )
+
 with methods:
     st.subheader('How to interpret the results')
     st.markdown('''- **Data:** EIA Form EIA-930, CISO balancing-authority footprint, 2019–2025. This is not all California electricity demand.
