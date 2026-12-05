@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Optional EIA API extraction for cross-checking (not Week 4 canonical source).
+"""Optional EIA API extraction for cross-checking (not exploration canonical source).
 
-The submitted Week 4 analysis uses the EIA CISO full-history XLSX workbook.
+The submitted exploration analysis uses the EIA CISO full-history XLSX workbook.
 This API extraction uses its own period labels; reconcile API timestamps against
 workbook hour-ending timestamps before substituting this output in analyses.
 The script writes auditable newline-delimited JSON.

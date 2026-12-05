@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit, prepare, feature-engineer, and visualize the Week 4 CISO data."""
+"""Audit, prepare, feature-engineer, and visualize the exploration CISO data."""
 
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ from PIL import Image, ImageDraw, ImageFont
 RAW_PATH = Path("data/raw/EIA930_CISO.xlsx")
 PROCESSED_PATH = Path("data/processed/ciso_hourly_demand_2019_2025.csv")
 FEATURE_PATH = Path("data/processed/ciso_day_ahead_features_2019_2025.csv")
-OUTPUT_DIR = Path("outputs/week4")
+OUTPUT_DIR = Path("data/results/exploration")
 TABLE_DIR = OUTPUT_DIR / "tables"
-FIGURE_DIR = OUTPUT_DIR / "figures"
+FIGURE_DIR = Path("images")
 
 BLUE = "#0B4F8A"
 NAVY = "#16324F"
@@ -57,7 +57,7 @@ def font(size: int, bold: bool = False) -> ImageFont.ImageFont:
 
 def load_data() -> pd.DataFrame:
     if not RAW_PATH.exists():
-        raise FileNotFoundError(f"Run scripts/download_eia930_workbook.py first: {RAW_PATH}")
+        raise FileNotFoundError(f"Run code_library/download_eia930_workbook.py first: {RAW_PATH}")
     columns = [
         "BA", "UTC time", "Local date", "Hour", "Local time", "Time zone",
         "Demand forecast", "Demand", "Imputed demand", "Adjusted demand",

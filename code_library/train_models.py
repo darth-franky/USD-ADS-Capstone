@@ -1,4 +1,4 @@
-"""Week 5 expanding-window replication using the canonical Week 4 feature dataset."""
+"""modeling expanding-window replication using the canonical exploration feature dataset."""
 import os
 for key in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS']:os.environ[key]='2'
 from pathlib import Path
@@ -12,7 +12,7 @@ from sklearn.linear_model import Ridge
 from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error,mean_squared_error
 import joblib
-ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'outputs/week5';OUT.mkdir(parents=True,exist_ok=True)
+ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'data/results/modeling';OUT.mkdir(parents=True,exist_ok=True)
 SRC=ROOT/'data/processed/ciso_day_ahead_features_2019_2025.csv'
 df=pd.read_csv(SRC)
 df['utc_time']=pd.to_datetime(df.timestamp_utc,utc=True)

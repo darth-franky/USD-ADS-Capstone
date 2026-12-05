@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / 'outputs' / 'week5'
+DATA = ROOT / 'data' / 'results' / 'modeling'
 MODELS = ['Weekly naive', 'Ridge', 'Random forest', 'Gradient boosting']
 REQUIRED = ['test_predictions.csv', 'model_scores.csv', 'summary.json', 'high_demand_scores.csv']
 st.set_page_config(page_title='California Peak Demand Planner', page_icon='⚡', layout='wide')
@@ -32,7 +32,7 @@ def load_results():
 missing = [f for f in REQUIRED if not (DATA/f).is_file()]
 if missing:
     st.error('Required model outputs are missing: ' + ', '.join(missing))
-    st.markdown('Use the repository with its committed `outputs/week5` files. See the deployment guide.')
+    st.markdown('Use the repository with its committed `data/results/modeling` files. See the deployment guide.')
     st.stop()
 try:
     p, scores, summary, high, audit = load_results()

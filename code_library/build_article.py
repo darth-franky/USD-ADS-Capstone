@@ -1,4 +1,4 @@
-"""Build the canonical Week 5 article from the official three-section template."""
+"""Build the canonical modeling article from the official three-section template."""
 
 from __future__ import annotations
 
@@ -26,17 +26,17 @@ from docx.table import Table
 from docx.text.paragraph import Paragraph
 from docx.text.run import Run
 
-from audit_week5_models import load_history
+from audit_models import load_history
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "ADS Capstone Article Template.docx"
 if not TEMPLATE.exists():
     TEMPLATE = Path("/Users/franky/Downloads/ADS Capstone Article Template (1).docx")
-LEGACY = ROOT / "USD_Capstone_Week_4_Draft_3_Group_1.docx"
-OUT = ROOT / "outputs" / "week5"
-DEST = ROOT / "docs" / "week5"
-FINAL = DEST / "USD_Capstone_Week_5_Group_1.docx"
+LEGACY = ROOT / "other_material/article/archive/early_research_draft.docx"
+OUT = ROOT / "data" / "results" / "modeling"
+DEST = ROOT / "other_material" / "article"
+FINAL = DEST / "generated_article_draft.docx"
 
 BLACK = RGBColor(0, 0, 0)
 BLUE = RGBColor(0, 0, 255)
@@ -647,7 +647,7 @@ def main(template_path=TEMPLATE):
     compact_table(doc, ["Issue", "Count / share", "Treatment"], rows, [.85, .58, 1.67])
     body(doc, legacy(source, 34))
 
-    with TemporaryDirectory(prefix="week5-article-") as tmp:
+    with TemporaryDirectory(prefix="article-") as tmp:
         figures = build_column_figures(Path(tmp))
         body(doc, legacy(source, 38))
         figure_caption(doc, 1, "CISO Daily Demand from 2019 Through 2025")
@@ -771,7 +771,7 @@ def main(template_path=TEMPLATE):
         body(doc, f"On 8,663 common hourly rows, the EIA workbook's published forecast series has MAE of {eia.mae:,.0f} MWh compared with {forest_common.mae:,.0f} MWh for forest; on 360 common complete days, its peak MAE is {eia.peak_mae:,.0f} MWh compared with {forest_common.peak_mae:,.0f} MWh. This workbook series is not an as-issued forecast archive, has different timing and historical-vintage conditions, and may reflect different target-day information. It is therefore context rather than a fair model-selection comparison and was never used as a predictor.", BLUE)
 
     major(doc, "Acknowledgments")
-    body(doc, "The authors used OpenAI ChatGPT and OpenAI Codex (OpenAI; https://chatgpt.com/ and https://openai.com/codex/) to support literature discovery, code development and debugging, methodological review, analytical cross-checking, figure and table planning, and drafting or revising portions of the Introduction, Data Understanding, Methodology, Modeling, Evaluation, and Acknowledgments sections. Exact model versions were not consistently recorded across all work sessions. Numerical claims in this milestone were checked against saved predictions, validation outputs, reproducibility tests, and independent rerun audits; citations and interpretations remain subject to team review. The tools did not approve the manuscript, and the authors retain responsibility for its methods, conclusions, and final submission.", BLUE)
+    body(doc, "The authors used OpenAI ChatGPT and OpenAI Codex (OpenAI; https://chatgpt.com/ and https://openai.com/codex/) to support literature discovery, code development and debugging, methodological review, analytical cross-checking, figure and table planning, and drafting or revising portions of the Introduction, Data Understanding, Methodology, Modeling, Evaluation, and Acknowledgments sections. Exact model versions were not consistently recorded across all work sessions. Numerical claims in this milestone were checked against saved predictions, validation outputs, reproducibility code_library/tests, and independent rerun audits; citations and interpretations remain subject to team review. The tools did not approve the manuscript, and the authors retain responsibility for its methods, conclusions, and final submission.", BLUE)
 
     major(doc, "References")
     references = [(legacy(source, i), source.paragraphs[i]) for i in range(59, 70)]

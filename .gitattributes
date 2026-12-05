@@ -1,0 +1,8 @@
+# Preserve research dataset bytes for reproducibility
+data/processed/*.csv -text
+data/raw/*.xlsx binary
+
+# Maintain consistent source code line endings
+*.py text eol=lf
+*.ipynb text eol=lf
+*.md text eol=lf

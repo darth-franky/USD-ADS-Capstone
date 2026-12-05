@@ -7,13 +7,13 @@ import unittest
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'outputs/week5'
-sys.path.insert(0, str(ROOT / 'scripts'))
-from audit_week5_models import buffered_features
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / 'data/results/modeling'
+sys.path.insert(0, str(ROOT / 'code_library'))
+from audit_models import buffered_features
 
 
-class Week5ResultsTests(unittest.TestCase):
+class ModelResultsTests(unittest.TestCase):
     def test_buffered_features_ignore_recent_and_future_readings(self):
         times = pd.date_range('2024-07-01', periods=410, freq='h', tz='UTC')
         issue = times[350]

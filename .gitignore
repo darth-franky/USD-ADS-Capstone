@@ -1,19 +1,55 @@
+# Operating system files
 .DS_Store
+Thumbs.db
+Desktop.ini
+
+# Microsoft Office temporary files
 ~$*
-.venv/
+
+# Python cache and compiled files
 __pycache__/
 *.py[cod]
+*$py.class
 
-# Temporary API downloads; the canonical Week 4 workbook and processed CSVs
-# are intentionally versioned so teammates can reproduce the submitted draft.
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Testing and linting cache
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local credentials and API keys
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Temporary API downloads
+# Canonical Excel and processed CSV datasets remain versioned.
 data/raw/*.jsonl
 
-# Local render and build artifacts
-.codex-build/week4-article/rendered/
-outputs/week5/*.joblib
+# Generated model artifacts
+data/results/modeling/*.joblib
 
-# Earlier milestone documents stay on each author's machine. Only the latest
-# article draft (USD_Capstone_Week_6_Group_1.docx) is versioned.
+# Local rendering and build artifacts
+.codex-build/
+build/
+dist/
+
+# Generated manuscript artifacts
+other_material/article/generated_article_draft.docx
+other_material/modeling_guide/*.docx
+other_material/modeling_guide/*.pdf
+
+# Legacy milestone documents
 /Week 1/
 /Week 2/
 /USD_Capstone_Week_2_*
@@ -24,5 +60,3 @@ outputs/week5/*.joblib
 /ADS-599 Capstone Project Proposal Form_*.docx
 /ADS Capstone Article Template.docx
 /WEEK2_TEAM_HANDOFF.md
-/docs/week5/*.docx
-/docs/week5/*.pdf

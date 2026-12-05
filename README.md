@@ -1,99 +1,129 @@
-# California Peak Demand Planner — USD ADS-599 Capstone, Group 1
+# California Peak Demand Planner
 
-Historical **day-ahead hourly electricity-demand forecasting** for the California Independent System Operator (CISO) balancing-authority footprint, using U.S. EIA Form EIA-930 published data for 2019–2025.
+**University of San Diego | MS in Applied Data Science | ADS-599 Capstone | Group 1**
 
-**Team:** Franky Hernandez, Jun Sik Ryu, and Nikita Rogers — MS in Applied Data Science, University of San Diego.
+Franky Hernandez · Jun Sik Ryu · Nikita Rogers
 
-## Live application
+[Research notebook](capstone_white_paper.ipynb) | [Live Streamlit explorer](https://usd-ads-capstone-8eelmgypkksjx8dtqf9f45.streamlit.app/) | [Modeling guide](other_material/modeling_guide/README.md) | [Recorded results](data/results/modeling/README.md)
 
-**<https://usd-ads-capstone-8eelmgypkksjx8dtqf9f45.streamlit.app/>**
+## Overview
 
-The California Peak Demand Planner is a Streamlit explorer for the retrospective 2025 evaluation. It reads the recorded forecasts in `outputs/week5/`. It does not retrain models, ingest live data, or issue operational forecasts. Use it to:
+This project investigates historical day-ahead hourly electricity-demand forecasting for the California Independent System Operator (CISO) balancing-authority footprint using U.S. Energy Information Administration (EIA) Form EIA-930 data from 2019–2025. Accurate forecasts of hourly demand and daily peaks can inform electricity planning. We compare a weekly seasonal-naive baseline, ridge regression, random forest, and histogram gradient boosting, with an emphasis on forecast-time feature availability and high-demand-day performance.
 
-- compare four models with observed demand on any 2025 Pacific operating day;
-- review daily peak magnitude and timing errors for a chosen model;
-- list the high-demand days and the largest peak misses; and
-- download the hourly records for a selected day.
+The interactive [California Peak Demand Planner](https://usd-ads-capstone-8eelmgypkksjx8dtqf9f45.streamlit.app/) displays recorded 2025 forecasts, daily peak magnitude and timing errors, high-demand days, and downloadable hourly records. It is a historical research demonstration, not a live forecasting or dispatch tool.
 
 ## Results at a glance
 
-| Model | 2025 hourly MAE (MWh) | 2025 daily peak MAE (MWh) |
-| --- | ---: | ---: |
-| Weekly seasonal naive | 1,567.4 | 2,047.6 |
-| Ridge | 1,126.5 | 1,321.4 |
-| Random forest (selected) | 1,066.1 | 1,399.2 |
-| Gradient boosting | 1,059.1 | 1,401.4 |
+| Model | 2025 hourly MAE (MWh) | Daily peak MAE (MWh) | Peak timing MAE (hours) |
+| --- | ---: | ---: | ---: |
+| Weekly seasonal naive | 1,567.4 | 2,047.6 | 2.68 |
+| Ridge | 1,126.5 | 1,321.4 | 2.06 |
+| Random forest (validation-selected) | 1,066.1 | 1,399.2 | 2.04 |
+| Gradient boosting | 1,059.1 | 1,401.4 | 2.13 |
 
-Random forest was selected by mean 2022–2024 validation MAE, not by the 2025 ranking. On the 20 highest-demand days of 2025 it underpredicted the daily peak by 2,379 MWh on average. The 2025 year had been explored earlier in the project, so these results are a retrospective assessment and not an untouched holdout. They are historical back-test evidence, not a basis for operational use.
+The random forest reduced hourly MAE by approximately **32.0%** relative to the weekly baseline, across 8,711 eligible 2025 hours and 362 complete evaluation days. Selection was based on mean 2022–2024 annual validation MAE, not the 2025 ranking. On the 20 highest-demand days, the random forest underpredicted daily peaks by 2,379 MWh on average. A post hoc buffered boosting refit with additional features attained 1,019.8 MWh hourly MAE; this does not replace the original model selection.
 
-## Run the application locally
+![Historical peak forecast comparison](images/peak_forecast_comparison.png)
 
-Use Python 3.11 or later, from the **repository root**:
+*Figure 1. Recorded peak-day forecast comparison. Source: Group 1 analysis of EIA-930 data.*
+
+## Research workflow
+
+1. Acquire the EIA-930 workbook and audit hourly coverage and target quality.
+2. Construct calendar features and lagged demand features available before issuance.
+3. Select models through expanding annual validation (2022–2024).
+4. Assess recorded 2025 hourly and daily-peak performance, uncertainty, and sensitivity.
+5. Communicate historical results through the notebook and Streamlit explorer.
+
+## Repository navigation
+
+The submission follows the course diagram: a main research notebook with separate code library, image, data, and other material folders. The application remains at the root; analysis paths are organized by research purpose.
+
+```text
+USD-ADS-Capstone/
+├── capstone_white_paper.ipynb
+├── code_library/       # notebooks, reusable scripts, tests/
+├── images/             # canonical research figures
+├── data/               # raw/, processed/, results/exploration/, results/modeling/
+├── other_material/     # article/archive/, modeling_guide/, disclosures
+├── app.py
+├── requirements.txt
+├── requirements-modeling.txt
+└── README.md
+```
+
+Run `python other_material/check_images.py` from the repository root to verify the five canonical research figures.
+
+| Path | Purpose |
+| --- | --- |
+| [`capstone_white_paper.ipynb`](capstone_white_paper.ipynb) | Main research notebook with linked sections and recorded results. |
+| [`code_library/`](code_library/) | Data preparation, exploration, modeling notebooks and shared Python utilities. |
+| [`images/`](images/) | Research figures, stored directly in the image folder. |
+| [`other_material/`](other_material/) | Notebook dependencies and submission documentation. |
+| [`app.py`](app.py) | Streamlit historical forecast explorer. |
+| [`code_library/`](code_library/) | Data acquisition, data preparation, model fitting, sensitivity, audit, and article figures. |
+| [`code_library/tests/`](code_library/code_library/tests/) | Pipeline and recorded-result validation. |
+| [`data/raw/`](data/raw/) | Versioned EIA source workbook. |
+| [`data/processed/`](data/processed/) | Cleaned hourly demand and engineered feature dataset. |
+| [`data/results/exploration/`](data/results/exploration/) | Exploratory analysis tables and figures. |
+| [`data/results/modeling/`](data/results/modeling/) | Forecasts, scores, configuration, and supplemental audits. |
+| [`other_material/modeling_guide/`](other_material/modeling_guide/) | Technical modeling and reproduction guide. |
+
+
+## Setup and local application
+
+Use Python 3.11 or later and run commands from the repository root. Clone the repository, create a virtual environment, and activate it.
 
 ```bash
+git clone https://github.com/darth-franky/USD-ADS-Capstone.git
+cd USD-ADS-Capstone
 python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The application needs only the committed files in `outputs/week5/`.
+The application reads committed results and does not retrain models.
 
-## Reproduce the analysis
+### Open the research notebook
 
-Run from the repository root with the virtual environment active:
+```bash
+python -m pip install -r other_material/requirements-notebook.txt
+python -m jupyter lab capstone_white_paper.ipynb
+```
+
+Run all cells from a fresh kernel. The notebook reads recorded outputs; it does not retrain models or overwrite existing files.
+
+### Reproduce the modeling pipeline
 
 ```bash
 python -m pip install -r requirements-modeling.txt
-python scripts/build_week5_models.py        # annual validation and the 2025 assessment
-python scripts/check_week5_sensitivity.py   # alternate target-eligibility rules
-python scripts/audit_week5_models.py        # stronger baseline and 2-hour buffer refits
-python -m unittest discover -s tests -v
+python code_library/train_models.py
+python code_library/sensitivity_analysis.py
+python code_library/audit_models.py
+python -m unittest discover -s code_library/tests -v
 ```
 
-These commands use the versioned feature dataset, `data/processed/ciso_day_ahead_features_2019_2025.csv`, so the recorded results can be replayed. An independent rerun with Python 3.12.14 and scikit-learn 1.8.0 reproduced the 2025 predictions to within 0.000001 MWh. The version ranges in `requirements.txt` are not an exact environment lock; record a `pip freeze` snapshot after a successful rerun if you need one.
+The modeling pipeline uses the committed feature CSV. The prior team documentation records an independent rerun with Python 3.12.14 and scikit-learn 1.8.0 that reproduced 2025 predictions within 0.000001 MWh. Requirements are not a complete environment lock; capture `python -m pip freeze` after a verified run.
 
-To rebuild the dataset from the EIA source workbook:
+### Rebuild data from the source workbook (optional)
 
 ```bash
-python scripts/download_eia930_workbook.py
-python scripts/build_week4_analysis.py
+python code_library/download_eia930_workbook.py
+python code_library/prepare_data.py
 ```
 
-A new EIA download may include source revisions. That changes the input hash recorded in `outputs/week5/protocol.json`, and the source check in the tests will then fail by design. The integration tests also **fail, rather than silently skip**, if the feature CSV is missing.
+A fresh EIA download may include revisions and change the input hash in `data/results/modeling/protocol.json`; the source-check test then fails by design. Keep the committed data for exact replay. Missing feature data causes the integration code_library/tests to fail rather than silently skip. The optional `code_library/download_eia930.py` API extraction is not the canonical dataset; reconcile API and workbook hour conventions before substituting it.
 
-To export the six article figures as PNG files:
+### Export article figures
 
 ```bash
-python scripts/build_week5_article.py --figures-dir /tmp/capstone-figures
+python code_library/build_article.py --figures-dir capstone-figures
 ```
 
-## Repository layout
+## Forecast design and limitations
 
-| Path | Contents |
-| --- | --- |
-| `app.py` | Streamlit application. |
-| `scripts/` | EIA download, data audit and feature build, modeling, sensitivity checks, post hoc audit, and the figure builder. |
-| `tests/` | Daylight-saving and cutoff unit tests, plus checks of the recorded results. |
-| `data/raw/`, `data/processed/` | EIA-930 CISO workbook, cleaned hourly series, and the day-ahead feature dataset. |
-| `outputs/week4/` | Exploratory data analysis summary, tables, and figures. |
-| `outputs/week5/` | Recorded forecasts, scores, protocol, and audit comparisons; see its [guide](outputs/week5/README.md). |
-| `docs/week5/` | [Modeling review guide](docs/week5/README.md) and figure notes. |
-| `USD_Capstone_Week_6_Group_1.docx` | Current article draft. |
+Forecasts target the next Pacific operating date, with issuance at noon Pacific on the preceding day. Timezone-aware cutoffs preserve noon across daylight-saving changes. The original experiment uses 48- and 168-hour lags, calendar features, and pre-issuance historical summaries. Target-derived audit and quality flags are not predictors. Eligible training targets precede the first assessment day's issuance cutoff.
 
-Earlier milestone drafts are kept locally by the team and are not versioned in this repository.
-
-## Forecast-time design
-
-The intended prediction batch contains all hours for the **next Pacific operating date**, with issuance at **12:00 p.m. Pacific on the preceding day**. Timezone-aware cutoff construction preserves noon across daylight-saving transitions. Baseline historical predictors include 48-hour and 168-hour hourly lags plus calendar and pre-issuance historical summary features. Audit and target-quality flags dependent on target outcomes **must not** be model predictors.
-
-The Week 5 experiment uses expanding annual validation in 2022–2024 and a retrospective 2025 assessment. Training uses eligible observed targets from dates whose last hour precedes the first assessment day's issuance cutoff. The original experiment uses current-vintage records and zero reporting delay. The supplemental analysis applies a two-hour buffer to raw in-range history. Both runs use current-vintage EIA values, and 2025 was already explored earlier in the project.
-
-## Optional EIA API comparison
-
-`scripts/download_eia930.py` provides an optional newline-delimited JSON API extraction. **It is not used for the Week 4 reported dataset.** EIA API `period` fields and workbook UTC hour-ending fields may not share the same interpretation. Reconcile their hourly timestamp conventions and coverage before substituting API data; do not silently treat the two files as identical.
-
-## Data-quality conventions
-
-The canonical pipeline keeps all UTC hourly positions and preserves raw, EIA-imputed, adjusted, cleaned, and quality-flag fields. The author's 60%-of-both-neighbors downward-discontinuity test is a **heuristic**, not a validated industry rule. Its effect should be sensitivity-tested against retaining original flagged values in a later model-evaluation milestone. Exclude missing or anomalous raw target observations from supervised evaluation, even when a continuity-filled value exists for history features.
+All original results use current-vintage EIA data with zero reporting delay. The supplemental audit includes a two-hour buffer and stronger baseline. Since 2025 was explored earlier in the project, it is not a pristine holdout. The EIA published forecast has a different issuance schedule and is contextual rather than a like-for-like benchmark. The isolated downward-discontinuity rule is a heuristic, not a validated industry standard. The models are not validated for operational use.

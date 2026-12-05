@@ -1,4 +1,4 @@
-"""Week 4 regression checks. Run from the project root after building the CSV."""
+"""exploration regression checks. Run from the project root after building the CSV."""
 from pathlib import Path
 import sys
 import unittest
@@ -6,8 +6,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from build_week4_analysis import add_leakage_safe_features, font
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'code_library'))
+from prepare_data import add_leakage_safe_features, font
 
 
 class FeatureLogicTests(unittest.TestCase):
@@ -47,7 +47,7 @@ class FeatureLogicTests(unittest.TestCase):
                 self.assertTrue((source_times < cutoff.tz_convert('UTC')).all())
 
 
-class Week4PipelineTests(unittest.TestCase):
+class DataPipelineTests(unittest.TestCase):
     """Integration checks against the actual generated feature dataset."""
 
     @classmethod
@@ -55,8 +55,8 @@ class Week4PipelineTests(unittest.TestCase):
         path = Path('data/processed/ciso_day_ahead_features_2019_2025.csv')
         if not path.exists():
             raise AssertionError(
-                'Feature dataset is missing. Run scripts/download_eia930_workbook.py '
-                'and scripts/build_week4_analysis.py from the project root first.'
+                'Feature dataset is missing. Run code_library/download_eia930_workbook.py '
+                'and code_library/prepare_data.py from the project root first.'
             )
         cls.df = pd.read_csv(path)
 

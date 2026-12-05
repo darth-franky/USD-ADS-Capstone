@@ -2,7 +2,7 @@
 from pathlib import Path
 import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
-out=ROOT/'outputs/week5'
+out=ROOT/'data/results/modeling'
 p=pd.read_csv(out/'test_predictions.csv')
 s=pd.read_csv(ROOT/'data/processed/ciso_day_ahead_features_2019_2025.csv')
 s=s[s.operating_date.str.startswith('2025')].reset_index(drop=True)
