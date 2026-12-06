@@ -90,9 +90,9 @@ for name,idx in {'Weekly naive':0,**best}.items():
 pd.DataFrame(all_scores).to_csv(OUT/'model_scores.csv',index=False);prdf.to_csv(OUT/'test_predictions.csv',index=False)
 daily=pd.concat(daily,ignore_index=True);daily.to_csv(OUT/'daily_peak_scores.csv',index=False)
 # Diagnostics use locked models; they do not feed back into selection.
-season_map={12:'Winter',1:'Winter',2:'Winter',3:'Spring',4:'Spring',5:'Spring',6:'Summer',7:'Summer',8:'Summer',9:'Autumn',10:'Autumn',11:'Autumn'}
+season_map={12:'Winter',1:'Winter',2:'Winter',3:'Spring',4:'Spring',5:'Spring',6:'Summer',7:'Summer',8:'Summer',9:'Fall',10:'Fall',11:'Fall'}
 season=[]
-for ss in ['Winter','Spring','Summer','Autumn']:
+for ss in ['Winter','Spring','Summer','Fall']:
     mask=te.month.map(season_map).eq(ss)&te.target.notna()
     for name in cvmean:season.append({'season':ss,'model':name,'n':int(mask.sum()),'mae':mean_absolute_error(te.loc[mask,'target'],prdf.loc[mask,name])})
 pd.DataFrame(season).to_csv(OUT/'seasonal_scores.csv',index=False)
